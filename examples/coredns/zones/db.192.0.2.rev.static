@@ -1,0 +1,2 @@
+; Manually managed reverse records.
+20  IN  PTR  app-01.example.internal.

@@ -1,0 +1,12 @@
+#cloud-config
+#
+# First-boot orchestration for a Proxmox Linux template clone.
+# Each supporting action is intentionally non-fatal so that an
+# unavailable DNS service does not prevent the instance from booting.
+
+runcmd:
+  - [bash, -lc, "/usr/local/sbin/configure-guest-dns.sh || true"]
+  - [bash, -lc, "/usr/local/sbin/register-dns-client.sh || true"]
+
+  # Optional environment-specific software or service bootstrap:
+  # - [bash, -lc, "/usr/local/sbin/bootstrap-service.sh || true"]
