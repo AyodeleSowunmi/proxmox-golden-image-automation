@@ -72,7 +72,7 @@ Registration is deliberately non-fatal. A DNS registration failure does not prev
 
 ## Validation Summary
 
-Five genuine Proxmox template configurations were inspected:
+The workflow was validated against five Proxmox template configurations in the source homelab environment:
 
 - RHEL 9
 - RHEL 8
@@ -81,6 +81,8 @@ Five genuine Proxmox template configurations were inspected:
 - Rocky Linux 9
 
 RHEL 9 and RHEL 8 clones were also booted and inspected directly. Both completed Cloud-Init through the NoCloud datasource without reported errors and used the expected DNS configuration.
+
+The repository documents the validation scope and results using sanitized examples rather than publishing environment-specific command output.
 
 See [Validation](docs/validation.md) for the exact coverage.
 
