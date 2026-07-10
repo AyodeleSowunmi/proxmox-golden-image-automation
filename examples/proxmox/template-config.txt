@@ -1,0 +1,24 @@
+# Sanitized output modeled on:
+#   qm config <template-vmid>
+#
+# Environment-specific identifiers, MAC addresses, storage names,
+# UUIDs, SSH keys, and timestamps have been replaced.
+
+agent: 1
+boot: order=scsi0;net0
+ciuser: automation-user
+cores: 2
+cpu: x86-64-v2-AES
+ide0: <STORAGE>:vm-<VMID>-cloudinit,media=cdrom,size=4M
+ide2: none,media=cdrom
+ipconfig0: ip=dhcp
+memory: 4096
+name: linux-template
+nameserver: 192.0.2.53
+net0: virtio=<REDACTED-MAC>,bridge=vmbr0
+ostype: l26
+scsi0: <STORAGE>:base-<VMID>-disk-0,iothread=1,size=32G
+scsihw: virtio-scsi-single
+searchdomain: example.internal
+sshkeys: <REDACTED-PUBLIC-SSH-KEY>
+template: 1

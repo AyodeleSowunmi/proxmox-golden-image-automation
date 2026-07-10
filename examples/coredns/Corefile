@@ -1,0 +1,18 @@
+example.internal:53 {
+    file /etc/coredns/zones/forward-zone.db
+    log
+    errors
+}
+
+2.0.192.in-addr.arpa:53 {
+    file /etc/coredns/zones/reverse-zone.db
+    log
+    errors
+}
+
+.:53 {
+    forward . 1.1.1.1 8.8.8.8
+    cache 30
+    log
+    errors
+}

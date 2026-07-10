@@ -1,0 +1,20 @@
+$ORIGIN example.internal.
+$TTL 300
+
+@   IN  SOA dns-01.example.internal. hostmaster.example.internal. (
+        2026071001 ; serial
+        3600       ; refresh
+        900        ; retry
+        1209600    ; expire
+        300        ; minimum
+)
+
+    IN  NS  dns-01.example.internal.
+
+dns-01  IN  A  192.0.2.53
+
+; Records managed manually.
+$INCLUDE /etc/coredns/zones/db.example.internal.static
+
+; Records written by the registration workflow.
+$INCLUDE /etc/coredns/zones/db.example.internal.dynamic

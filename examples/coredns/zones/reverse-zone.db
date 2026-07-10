@@ -1,0 +1,18 @@
+$ORIGIN 2.0.192.in-addr.arpa.
+$TTL 300
+
+@   IN  SOA dns-01.example.internal. hostmaster.example.internal. (
+        2026071001 ; serial
+        3600
+        900
+        1209600
+        300
+)
+
+    IN  NS  dns-01.example.internal.
+
+; Records managed manually.
+$INCLUDE /etc/coredns/zones/db.192.0.2.rev.static
+
+; Records written by the registration workflow.
+$INCLUDE /etc/coredns/zones/db.192.0.2.rev.dynamic
