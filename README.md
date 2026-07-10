@@ -1,133 +1,118 @@
 # Proxmox Linux Template Automation
 
-Sanitized Bash, Cloud-Init, Proxmox, and CoreDNS examples for reusable Linux templates and first-boot DNS registration.
+Sanitized Bash, Cloud-Init, Proxmox, and CoreDNS examples for reusable
+Linux templates and first-boot DNS registration.
+
+## Why I Built This
+
+This project started when I joined NXLog and needed my own lab
+environment for testing, troubleshooting, and reproducing technical
+issues.
+
+I built a Proxmox-based homelab where I could create Linux and Windows
+virtual machines, test different configurations, and better understand
+the types of environments I was supporting.
+
+As the lab grew, I started creating more virtual machines for different
+tests and troubleshooting scenarios. Over time, I noticed I was
+repeating the same setup work whenever I needed a new system.
+
+Instead of continuing with manual configuration, I started looking at
+ways to make the process more repeatable. This led to building reusable
+Proxmox templates and automating parts of the first-boot configuration
+using Cloud-Init, Bash, SSH, and CoreDNS.
+
+This repository documents that evolution from a manual troubleshooting
+environment into a more repeatable infrastructure workflow.
 
 ## Overview
 
-This repository documents and exposes a focused homelab workflow for:
+This repository contains sanitized examples for:
 
-- building reusable Linux templates in Proxmox;
-- applying first-boot configuration through Cloud-Init;
-- configuring guest DNS;
-- registering a hostname and current IPv4 address in CoreDNS;
-- separating static and automation-written DNS records;
-- recording validation coverage and implementation limitations.
+-   building reusable Linux templates in Proxmox;
+-   applying first-boot configuration through Cloud-Init;
+-   configuring guest DNS;
+-   registering hostnames and IPv4 addresses in CoreDNS;
+-   separating static and automation-managed DNS records.
 
-The repository is intentionally limited in scope. It is not a complete virtual machine lifecycle-management platform or a continuous DNS synchronization service.
+The repository intentionally focuses on first-boot automation. It is not
+a complete VM lifecycle-management platform or continuous DNS
+synchronization system.
 
-## Repository Contents
+## Repository Structure
 
-### Implementation
-
-- [`scripts/configure-guest-dns.sh`](scripts/configure-guest-dns.sh)
-
-  NetworkManager-based guest DNS configuration used by the directly inspected RHEL clones.
-
-- [`scripts/register-dns-client.sh`](scripts/register-dns-client.sh)
-
-  First-boot client that discovers the default-route interface and current IPv4 address, then submits registration over SSH.
-
-- [`scripts/register-dns-server.sh`](scripts/register-dns-server.sh)
-
-  Server-side registration logic for validating input and updating CoreDNS A and PTR records.
-
-- [`tests/test-register-dns-server.sh`](tests/test-register-dns-server.sh)
-
-  Lightweight Linux test covering record updates, input validation, managed-subnet restrictions, and the documented stale-PTR behavior.
-
-### Configuration Examples
-
-- [Cloud-Init first-boot orchestration](examples/cloud-init/first-boot.yaml)
-- [Sanitized Proxmox template configuration](examples/proxmox/template-config.txt)
-- [CoreDNS configuration and zone examples](examples/coredns/)
-
-### Documentation
-
-- [Architecture and Workflow](docs/architecture-and-workflow.md)
-- [Validation](docs/validation.md)
-- [Known Limitations](docs/known-limitations.md)
-- [Case Study: Migrating from `.local` to `.internal`](docs/case-study-local-domain-migration.md)
-
-## Core Workflow
-
-```text
-Proxmox template
-      |
-      | clone
-      v
-Linux virtual machine
-      |
-      | Cloud-Init / NoCloud
-      v
-Configure guest DNS
-      |
-      v
-Register hostname and IPv4 address over SSH
-      |
-      v
-Validate and update CoreDNS A/PTR records
+``` text
+.
+├── scripts/
+│   ├── configure-guest-dns.sh
+│   ├── register-dns-client.sh
+│   └── register-dns-server.sh
+│
+├── examples/
+│   ├── cloud-init/
+│   ├── coredns/
+│   └── proxmox/
+│
+├── tests/
+│   └── test-register-dns-server.sh
+│
+└── docs/
+    ├── architecture-and-workflow.md
+    ├── validation.md
+    └── known-limitations.md
 ```
 
-Registration is deliberately non-fatal. A DNS registration failure does not prevent the instance from completing its first boot.
+## Workflow
 
-## Validation Summary
+``` text
+Proxmox template
+      |
+      v
+Linux VM clone
+      |
+      v
+Cloud-Init first boot
+      |
+      +--> Configure DNS
+      |
+      +--> Register hostname/IP
+      |
+      v
+CoreDNS A/PTR update
+```
 
-The workflow was validated against five Proxmox template configurations in the source homelab environment:
+## Validation
 
-- RHEL 9
-- RHEL 8
-- Ubuntu 24.04
-- Ubuntu 22.04
-- Rocky Linux 9
+The workflow was validated against five Proxmox template configurations
+in the source homelab environment.
 
-RHEL 9 and RHEL 8 clones were also booted and inspected directly. Both completed Cloud-Init through the NoCloud datasource without reported errors and used the expected DNS configuration.
+Direct clone validation was performed on RHEL 9 and RHEL 8 systems.
 
-The repository documents the validation scope and results using sanitized examples rather than publishing environment-specific command output.
+Detailed validation scope and known limitations:
 
-See [Validation](docs/validation.md) for the exact coverage.
-
-## Known Boundaries
-
-The current implementation:
-
-- performs registration during the first Cloud-Init run;
-- does not continuously reconcile DHCP and DNS;
-- does not automatically remove a PTR record associated with a previous address;
-- does not automatically remove records when a VM is deleted;
-- uses a dedicated registration account and narrow sudo rule, but does not claim complete SSH account hardening.
-
-See [Known Limitations](docs/known-limitations.md).
+-   [Validation](docs/validation.md)
+-   [Known Limitations](docs/known-limitations.md)
 
 ## Technologies
 
-- Proxmox VE
-- Cloud-Init / NoCloud
-- CoreDNS
-- Linux
-- Bash
-- SSH
-- DHCP
-- DNS
-- NetworkManager
-- QEMU guest agent
+-   Proxmox VE
+-   Cloud-Init / NoCloud
+-   CoreDNS
+-   Linux
+-   Bash
+-   SSH
+-   NetworkManager
+-   QEMU guest agent
 
 ## Security and Sanitization
 
-The public examples replace or omit:
+The public repository removes:
 
-- private keys and credentials;
-- internal hostnames and addresses;
-- storage identifiers;
-- UUIDs and MAC addresses;
-- proprietary software repositories;
-- enrollment tokens;
-- internal endpoints;
-- vendor-specific bootstrap implementation.
+-   private keys and credentials;
+-   internal addresses and hostnames;
+-   storage identifiers;
+-   proprietary software bootstrap logic;
+-   internal endpoints.
 
-The example addresses use the documentation subnet `192.0.2.0/24` and the example domain `example.internal`.
-
-## Project Scope
-
-This repository focuses on inspectable evidence for first-boot Linux template automation and DNS registration.
-
-Environment-specific software bootstrap logic, PKI implementation, and broader homelab services are intentionally kept outside this repository.
+The examples use documentation addresses (`192.0.2.0/24`) and the
+example domain `example.internal`.
