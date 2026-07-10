@@ -23,11 +23,11 @@ Proxmox templates and automating parts of the first-boot configuration
 using Cloud-Init, Bash, SSH, and CoreDNS.
 
 This repository documents that evolution from a manual troubleshooting
-environment into a more repeatable infrastructure workflow.
+environment into a more repeatable way of managing infrastructure.
 
 ## Overview
 
-This repository contains sanitized examples for:
+This repository contains sanitized examples demonstrating:
 
 -   building reusable Linux templates in Proxmox;
 -   applying first-boot configuration through Cloud-Init;
@@ -75,7 +75,7 @@ Cloud-Init first boot
       |
       +--> Configure DNS
       |
-      +--> Register hostname/IP
+      +--> Register hostname and IP address
       |
       v
 CoreDNS A/PTR update
@@ -86,7 +86,7 @@ CoreDNS A/PTR update
 The workflow was validated against five Proxmox template configurations
 in the source homelab environment.
 
-Direct clone validation was performed on RHEL 9 and RHEL 8 systems.
+Direct clone testing was performed on RHEL 9 and RHEL 8 systems.
 
 Detailed validation scope and known limitations:
 
